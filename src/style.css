@@ -170,3 +170,11 @@ button.recon{background:var(--bad);animation:pulse 1.2s infinite}
 ul.tips{text-align:left;margin:10px 0 0;padding-left:20px}ul.tips li{margin:4px 0}
 .unit.cur{outline:2px solid var(--pri)}
 .unit .bar{height:5px;background:#e2e8f0;border-radius:4px;margin-top:6px;overflow:hidden}.unit .bar i{display:block;height:100%;background:var(--pri)}
+/* v2.2.1 dò từ vựng */
+table.drill td{vertical-align:middle}
+table.drill td.dn{width:28px;color:var(--muted);text-align:center}
+table.drill input{width:100%;margin:0}
+table.drill tr.dok input{border-color:#22c55e;background:#f0fdf4}
+table.drill tr.dbad input{border-color:#ef4444;background:#fef2f2}
+.dfix{font-size:14px;color:#b91c1c;margin-top:4px}.dfix.okc{color:#15803d}
+.drsum{font-size:16px}
