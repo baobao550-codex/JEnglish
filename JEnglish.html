@@ -206,6 +206,8 @@ table.drill tr.dbad input{border-color:#ef4444;background:#fef2f2}
 :root[data-theme=dark] input, :root[data-theme=dark] select, :root[data-theme=dark] textarea{background:var(--card);color:var(--text);border-color:var(--line)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .warn{background:#3b2a06;color:#fde68a}:root:not([data-theme=light]) .fbline.tip2{background:#3b2a06;color:#fde68a}:root:not([data-theme=light]) .note{background:#0f2a1b;border-color:#1f5134;color:#bbf7d0}:root:not([data-theme=light]) .dot{background:#1c2e25;color:#cbd5e1}:root:not([data-theme=light]) .dot.g{background:#14532d;color:#bbf7d0}:root:not([data-theme=light]) .dot.y{background:#4a3b06;color:#fde68a}:root:not([data-theme=light]) .dot.r{background:#5b1a1a;color:#fecaca}:root:not([data-theme=light]) .sw.ok{color:#4ade80}:root:not([data-theme=light]) .sw.near{background:#4a3b06;color:#fde68a}:root:not([data-theme=light]) .sw.bad{background:#5b1a1a;color:#fca5a5}:root:not([data-theme=light]) .sw.miss{background:#5b1a1a;color:#fca5a5}:root:not([data-theme=light]) .unit .bar{background:#26392f}:root:not([data-theme=light]) table.drill tr.dok input{background:#0f2a1b;border-color:#22c55e}:root:not([data-theme=light]) table.drill tr.dbad input{background:#3a1212;border-color:#ef4444}:root:not([data-theme=light]) .dfix{color:#fca5a5}:root:not([data-theme=light]) .dfix.okc{color:#4ade80}:root:not([data-theme=light]) .toast{background:#4ade80;color:#052e16}:root:not([data-theme=light]) input, :root:not([data-theme=light]) select, :root:not([data-theme=light]) textarea{background:var(--card);color:var(--text);border-color:var(--line)}}
 button.themebtn{background:transparent;color:var(--muted);border:1px solid var(--line);padding:1px 8px;font-size:.85em;font-weight:500;border-radius:999px}
+.drhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+table.drill td.dp{width:40%}
 </style></head>
 <body><div id="app"></div>
 <script>(()=>{var XE=Object.create;var kh=Object.defineProperty;var ZE=Object.getOwnPropertyDescriptor;var ev=Object.getOwnPropertyNames;var tv=Object.getPrototypeOf,rv=Object.prototype.hasOwnProperty;var Wt=(e,i,t)=>()=>{if(t)throw t[0];try{return e&&(i=e(e=0)),i}catch(r){throw t=[r],r}};var Mu=(e,i)=>()=>{try{return i||e((i={exports:{}}).exports,i),i.exports}catch(t){throw i=0,t}},Ah=(e,i)=>{for(var t in i)kh(e,t,{get:i[t],enumerable:!0})},iv=(e,i,t,r)=>{if(i&&typeof i=="object"||typeof i=="function")for(let n of ev(i))!rv.call(e,n)&&n!==t&&kh(e,n,{get:()=>i[n],enumerable:!(r=ZE(i,n))||r.enumerable});return e};var nv=(e,i,t)=>(t=e!=null?XE(tv(e)):{},iv(i||!e||!e.__esModule?kh(t,"default",{value:e,enumerable:!0}):t,e));function g(e,i,t,r,n){if(r==="m")throw new TypeError("Private method is not writable");if(r==="a"&&!n)throw new TypeError("Private accessor was defined without a setter");if(typeof i=="function"?e!==i||!n:!i.has(e))throw new TypeError("Cannot write private member to an object whose class did not declare it");return r==="a"?n.call(e,t):n?n.value=t:i.set(e,t),t}function a(e,i,t,r){if(t==="a"&&!r)throw new TypeError("Private accessor was defined without a getter");if(typeof i=="function"?e!==i||!r:!i.has(e))throw new TypeError("Cannot read private member from an object whose class did not declare it");return t==="m"?r:t==="a"?r.call(e):r?r.value:i.get(e)}var ue=Wt(()=>{});function Me(e){return typeof e=="object"&&e!==null&&("name"in e&&e.name==="AbortError"||"message"in e&&String(e.message).includes("FetchRequestCanceledException"))}function qa(e){return typeof e=="object"&&e!==null&&jf.has(e)}function Df(e){let i=ne(e);return jf.add(i),i}var Ou,ne,Sh,jf,Te=Wt(()=>{Ou=e=>e.name==="TypeError"||e.code==="ECONNRESET"||e.message==="Network connection lost.",ne=e=>{if(e instanceof Error)return e;if(typeof e=="object"&&e!==null){try{let i=Object.prototype.toString.call(e);if(i==="[object Error]"||i==="[object DOMException]"){let t=new Error(e.message,e.cause?{cause:e.cause}:{});return e.stack&&(t.stack=e.stack),e.cause&&!t.cause&&(t.cause=e.cause),e.name&&(t.name=e.name),t}}catch{}try{return new Error(JSON.stringify(e))}catch{}}return new Error(e)},Sh=e=>{let i=e,t=new Set;for(;typeof i.cause=="object"&&i.cause!==null&&!t.has(i.cause);)t.add(i),i=i.cause;let{code:r,name:n}=i;return typeof r=="string"?r:typeof n=="string"?n:"Error"},jf=new WeakSet});function av(e){if(e)try{let i=new URL(e.url);return i.username="",i.password="",{method:e.method,url:i.href}}catch{return}}var qu,A,La,j,oe,ae,hr,Kf,v,mr,Zr,F,se,xh,D,Ua,$a,Ph,kt,Rh,Th,fr,Ch,pe,Ih,gr,ov,R=Wt(()=>{ue();Te();A=(()=>{class e extends Error{constructor(t,r){super(t,r),Object.defineProperty(this,"name",{value:new.target._errorName,writable:!0,configurable:!0})}}return e._errorName="AnthropicError",e})(),La=(()=>{class e extends A{}return e._errorName="CredentialsError",e})(),j=(()=>{class e extends A{constructor(t,r,n,o,s,l){let p=av(l?.request);super(`${e.makeMessage(t,r,n,o,p)}`),qu.set(this,void 0),this.status=t,this.headers=o,this.requestID=o?.get("request-id"),this.workspaceID=o?.get("anthropic-workspace-id"),this.error=r,g(this,qu,p,"f");let h=r??{};this.apiMessage=h.error?.message??null,this.type=s??h.error?.type??null;let f=h.error?.details?.error_code;this.errorCode=typeof f=="string"?f:null,this.details=h.error?.details??null}get request(){return a(this,qu,"f")}static makeMessage(t,r,n,o,s){let l=r??{},p=l.error?.message,h=typeof p=="string"&&p?p:r?.message?typeof r.message=="string"?r.message:JSON.stringify(r.message):r?JSON.stringify(r):n,f=[["error_code",l.error?.details?.error_code],["request_id",o?.get("request-id")||l.request_id],["path",s&&new URL(s.url).pathname],["type",l.error?.type]].flatMap(([x,S])=>typeof S=="string"&&S?[`${x}: ${S}`]:[]),m=f.length?` (${f.join(", ")})`:"",b=l.error?.details,E=b!=null&&(typeof b!="object"||Array.isArray(b)||Object.keys(b).some(x=>x!=="error_code")),w=h===p&&E?`${m}
@@ -1686,7 +1688,7 @@ function speak(text, slow){
 
 // ---------- Điều hướng ----------
 let VIEW = {name:"today"};
-function go(v){ if ("speechSynthesis" in window) speechSynthesis.cancel(); recStop(true); if (typeof SPR !== "undefined" && SPR && v.name !== "spk") spkStopRec(true); VIEW = v; render(); window.scrollTo(0, 0); }
+function go(v){ if ("speechSynthesis" in window) speechSynthesis.cancel(); recStop(true); if (typeof SPR !== "undefined" && SPR && v.name !== "spk") spkStopRec(true); if (typeof DR !== "undefined" && DR && !(v.name === "unit" && v.id === DR.u.id)) DR = null; VIEW = v; render(); window.scrollTo(0, 0); }
 function header(){
   const due = dueWords().length;
   return `<header class="top"><h1 data-act="home">${LOGO}J<span>English</span></h1>
@@ -1697,7 +1699,7 @@ function header(){
   <button class="ghost small" data-act="settings" title="Cài đặt">⚙️</button></header>`;
 }
 function render(){
-  const f = {today: vToday, calendar: vCalendar, day: vDay, stats: vStats, speakhub: vSpeakHub, role: vRole, chat: vChat, claude: vClaude, spk: vSpk, spkpath: vSpkPath, home: vHome, unit: vUnit, learn: vLearn, grammar: vGrammar, quiz: vQuiz, result: vResult, settings: vSettings, review: vReviewStart, welcome: vWelcome, place: vPlace, placeResult: vPlaceResult, goal: vGoal, write: vWrite, speak: vSpeak, drill: vDrill}[VIEW.name] || vHome;
+  const f = {today: vToday, calendar: vCalendar, day: vDay, stats: vStats, speakhub: vSpeakHub, role: vRole, chat: vChat, claude: vClaude, spk: vSpk, spkpath: vSpkPath, home: vHome, unit: vUnit, learn: vLearn, grammar: vGrammar, quiz: vQuiz, result: vResult, settings: vSettings, review: vReviewStart, welcome: vWelcome, place: vPlace, placeResult: vPlaceResult, goal: vGoal, write: vWrite, speak: vSpeak}[VIEW.name] || vHome;
   $app.innerHTML = shell(f());
   const inp = $app.querySelector("input[autofocus]"); if (inp) inp.focus();
 }
@@ -1804,10 +1806,11 @@ function vUnit(){
       <small class="muted">${a.d}</small>${scored ? `<div class="bar"><i style="width:${v}%;${v >= PASS ? "background:var(--ok)" : ""}"></i></div><small>${v ? "Cao nhất: " + v + "%" : "Chưa làm"}</small>` : `<small>${s.used ? "✅ Đã luyện" : ""}</small>`}</button>`;
   });
   h += `</div>`;
-  if (u.words.length) {
-    h += `<div class="card"><h3 style="margin-top:0">Từ vựng của bài</h3><table class="words">`;
+  if (u.words.length && DR && DR.u.id === u.id) h += `<div class="card" id="vocab">${drBody()}</div>`;
+  else if (u.words.length) {
+    h += `<div class="card" id="vocab"><h3 style="margin-top:0">Từ vựng của bài</h3><table class="words">`;
     u.words.forEach(w => { h += `<tr><td>${sayBtn(w.en)} <b>${esc(w.en)}</b><br><small class="muted">${esc(w.ipa)}</small></td><td>${esc(w.vi)}<br><small class="muted">${esc(w.ex)}</small></td></tr>`; });
-    h += `</table><div class="row"><button data-act="drill" data-id="${u.id}">✍️ Dò từ (gõ Việt → Anh, rồi Anh → Việt)</button></div></div>`;
+    h += `</table><div class="row"><button data-act="drill" data-id="${u.id}">✍️ Dò từ ngay tại bảng (Việt → Anh, rồi Anh → Việt)</button></div></div>`;
   }
   return h;
 }
@@ -2740,45 +2743,50 @@ function drCheckOne(w, phase, ans){
   if (ms.includes(aa) || drNfc(w.vi) === aa) return {ok: true};
   return {ok: false, noMark: ms.some(m => drNoMark(m) === drNoMark(aa))};
 }
-function startDrill(u, fromLearn, learnMsg){ DR = {u, phase: "en", order: shuffle(u.words.map((_, i) => i)), checked: false, res: null, rounds: {en: 1, vi: 1}, fromLearn: !!fromLearn, learnMsg}; go({name: "drill"}); }
+function drFocus(){ setTimeout(() => { const c = document.getElementById("vocab"); if (c) c.scrollIntoView({block: "start"}); const f = $app.querySelector("input[data-dr]"); if (f) f.focus({preventScroll: true}); }, 30); }
+function startDrill(u, fromLearn, learnMsg){
+  const d = {u, phase: "en", order: shuffle(u.words.map((_, i) => i)), checked: false, res: null, rounds: {en: 1, vi: 1}, fromLearn: !!fromLearn, learnMsg};
+  if (VIEW.name !== "unit" || VIEW.id !== u.id) go({name: "unit", id: u.id});
+  DR = d; render(); drFocus();
+}
 function drCheck(){
   const ins = [...$app.querySelectorAll("input[data-dr]")];
   DR.res = ins.map(el => ({i: +el.dataset.dr, a: el.value, ...drCheckOne(DR.u.words[+el.dataset.dr], DR.phase, el.value)}));
   DR.checked = true;
   const wrong = DR.res.filter(r => !r.ok).length;
   if (!wrong) addXp(DR.phase === "en" ? 10 : 10); else DR.res.filter(r => !r.ok).forEach(r => srsAdd(DR.u.words[r.i].en));
-  render(); window.scrollTo(0, 0);
+  render(); const c = document.getElementById("vocab"); if (c) c.scrollIntoView({block: "start"});
 }
-function drReset(){ DR.order = shuffle(DR.order.slice()); DR.checked = false; DR.res = null; DR.rounds[DR.phase]++; render(); window.scrollTo(0, 0); setTimeout(() => { const f = $app.querySelector("input[data-dr]"); if (f) f.focus(); }, 30); }
+function drReset(){ DR.order = shuffle(DR.order.slice()); DR.checked = false; DR.res = null; DR.rounds[DR.phase]++; render(); drFocus(); }
 function drNext(){
-  if (DR.phase === "en") { DR.phase = "vi"; DR.order = shuffle(DR.order.slice()); DR.checked = false; DR.res = null; render(); window.scrollTo(0, 0); setTimeout(() => { const f = $app.querySelector("input[data-dr]"); if (f) f.focus(); }, 30); return; }
+  if (DR.phase === "en") { DR.phase = "vi"; DR.order = shuffle(DR.order.slice()); DR.checked = false; DR.res = null; render(); drFocus(); return; }
   const u = DR.u, tries = DR.rounds.en + DR.rounds.vi - 2, pct = Math.max(PASS, 100 - tries * 5);
   setBest(u.id, "learn", pct);
   VIEW = {name: "result", pct, title: "Học từ mới + Dò từ", msg: `Bạn đã dò đúng 100% cả hai chiều (${u.words.length} từ)${tries ? ` sau ${tries} lần làm lại` : " ngay lần đầu"}. ${DR.learnMsg || ""}`, back: u.id, redo: "learn"};
   DR = null; render();
 }
-function vDrill(){
+function drBody(){
   const u = DR.u, isEn = DR.phase === "en", wrong = DR.res ? DR.res.filter(r => !r.ok).length : 0, total = u.words.length;
-  let h = `<button class="back" data-act="unit" data-id="${u.id}">← Thoát</button>
-  <div class="card"><span class="muted">${esc(u.t)} · Dò từ vựng</span><h2 style="margin:2px 0">${isEn ? "Bước 1/2: Nhìn nghĩa tiếng Việt → gõ từ tiếng Anh" : "Bước 2/2: Nhìn từ tiếng Anh → gõ nghĩa tiếng Việt"}</h2>
-  <span class="muted">Thứ tự luôn được xáo trộn. Sai dù chỉ 1 từ là phải làm lại cả lượt. Lượt thứ ${DR.rounds[DR.phase]}.${isEn ? "" : " Có nhiều nghĩa thì chỉ cần ghi 1 nghĩa đúng, nhớ gõ đủ dấu."}</span></div>`;
+  let h = `<div class="drhead"><h3 style="margin:0">✍️ Dò từ vựng · ${isEn ? "Bước 1/2: nghĩa tiếng Việt → gõ tiếng Anh" : "Bước 2/2: tiếng Anh → gõ nghĩa tiếng Việt"}</h3>
+  <button class="ghost small" data-act="dr-quit">✕ Thoát dò</button></div>
+  <p class="muted" style="margin:4px 0 10px">Thứ tự luôn xáo trộn. Sai dù 1 từ là phải làm lại cả lượt. Lượt ${DR.rounds[DR.phase]}.${isEn ? "" : " Nhiều nghĩa thì ghi 1 nghĩa đúng, gõ đủ dấu."}</p>`;
   if (DR.checked) h += wrong
-    ? `<div class="warn drsum"><b>Sai ${wrong}/${total} từ.</b> Xem đáp án đúng bên dưới rồi bấm <b>Làm lại</b> – thứ tự sẽ được xáo trộn lại.</div>`
+    ? `<div class="warn drsum"><b>Sai ${wrong}/${total} từ.</b> Xem đáp án rồi bấm <b>Làm lại</b> – thứ tự sẽ xáo trộn lại.</div>`
     : `<div class="note drsum"><b>Đúng 100%! 🎉</b> ${isEn ? "Tiếp theo: đảo chiều, gõ nghĩa tiếng Việt." : "Bạn đã hoàn thành cả hai chiều."}</div>`;
-  h += `<div class="card"><table class="words drill">`;
+  h += `<table class="words drill">`;
   DR.order.forEach((wi, n) => {
     const w = u.words[wi], r = DR.res && DR.res.find(x => x.i === wi);
-    const prompt = isEn ? `<b>${esc(w.vi)}</b>` : `${sayBtn(w.en)} <b>${esc(w.en)}</b> <small class="muted">${esc(w.ipa || "")}</small>`;
+    const prompt = isEn ? `<b>${esc(w.vi)}</b>${w.ex && r && !r.ok ? `` : ``}` : `${sayBtn(w.en)} <b>${esc(w.en)}</b><br><small class="muted">${esc(w.ipa || "")}</small>`;
     const answer = isEn ? w.en : w.vi;
-    h += `<tr class="${r ? (r.ok ? "dok" : "dbad") : ""}"><td class="dn">${n + 1}</td><td>${prompt}</td><td>
+    h += `<tr class="${r ? (r.ok ? "dok" : "dbad") : ""}"><td class="dn">${n + 1}</td><td class="dp">${prompt}</td><td>
       <input type="text" data-dr="${wi}" autocomplete="off" spellcheck="false" placeholder="${isEn ? "gõ từ tiếng Anh" : "gõ nghĩa tiếng Việt"}" value="${r ? esc(r.a) : ""}" ${DR.checked ? "readonly" : ""}>
-      ${r && !r.ok ? `<div class="dfix">✗ Đáp án: <b>${esc(answer)}</b>${r.noMark ? " <i>(bạn gõ thiếu/sai dấu)</i>" : ""}${isEn ? " " + sayBtn(w.en) : ""}</div>` : r ? `<div class="dfix okc">✓</div>` : ""}</td></tr>`;
+      ${r && !r.ok ? `<div class="dfix">✗ Đáp án: <b>${esc(answer)}</b>${r.noMark ? " <i>(thiếu/sai dấu)</i>" : ""}${isEn ? " " + sayBtn(w.en) : ""}</div>` : r ? `<div class="dfix okc">✓</div>` : ""}</td></tr>`;
   });
   h += `</table><div class="row">`;
   if (!DR.checked) h += `<button data-act="dr-check">Kiểm tra (Enter ở ô cuối)</button>`;
   else if (wrong) h += `<button data-act="dr-reset">↻ Làm lại (xáo trộn)</button>`;
   else h += `<button data-act="dr-next">${isEn ? "Đảo chiều: Anh → Việt →" : "Hoàn thành bài học từ ✓"}</button>`;
-  return h + `</div></div>`;
+  return h + `</div>`;
 }
 
 function applyTheme(){ const t = S.settings.theme; if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; }
@@ -2866,6 +2874,7 @@ const ACT = {
   "theme-cycle": () => { const o = ["", "light", "dark"]; S.settings.theme = o[(o.indexOf(S.settings.theme || "") + 1) % 3]; save(); applyTheme(); render(); },
   "dr-reset": () => drReset(),
   "dr-next": () => drNext(),
+  "dr-quit": () => { DR = null; render(); },
   mc: d => { const it = Q.items[Q.i]; if (it.done) return; it.chosen = it.options[+d.k]; grade(it, it.chosen === it.answer); if (it.sayAfter && it.chosen === it.answer) speak(it.sayAfter); },
   check: () => check(),
   next: () => next(),
@@ -2924,7 +2933,7 @@ document.addEventListener("keydown", e => {
   if (e.target.tagName === "TEXTAREA") return;
   if (e.key === "Enter" && e.target.id === "rans") { e.preventDefault(); return roleCheck(); }
   if (e.key === "Enter" && e.target.id === "cin") { e.preventDefault(); return chatSend(false); }
-  if (e.key === "Enter" && VIEW.name === "drill" && DR && e.target.dataset && e.target.dataset.dr !== undefined) {
+  if (e.key === "Enter" && VIEW.name === "unit" && DR && e.target.dataset && e.target.dataset.dr !== undefined) {
     e.preventDefault(); if (DR.checked) return;
     const ins = [...$app.querySelectorAll("input[data-dr]")], k = ins.indexOf(e.target);
     return k < ins.length - 1 ? ins[k + 1].focus() : drCheck();

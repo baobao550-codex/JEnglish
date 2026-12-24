@@ -120,7 +120,7 @@ function speak(text, slow){
 
 // ---------- Điều hướng ----------
 let VIEW = {name:"today"};
-function go(v){ if ("speechSynthesis" in window) speechSynthesis.cancel(); recStop(true); if (typeof SPR !== "undefined" && SPR && v.name !== "spk") spkStopRec(true); VIEW = v; render(); window.scrollTo(0, 0); }
+function go(v){ if ("speechSynthesis" in window) speechSynthesis.cancel(); recStop(true); if (typeof SPR !== "undefined" && SPR && v.name !== "spk") spkStopRec(true); if (typeof DR !== "undefined" && DR && !(v.name === "unit" && v.id === DR.u.id)) DR = null; VIEW = v; render(); window.scrollTo(0, 0); }
 function header(){
   const due = dueWords().length;
   return `<header class="top"><h1 data-act="home">${LOGO}J<span>English</span></h1>
@@ -131,7 +131,7 @@ function header(){
   <button class="ghost small" data-act="settings" title="Cài đặt">⚙️</button></header>`;
 }
 function render(){
-  const f = {today: vToday, calendar: vCalendar, day: vDay, stats: vStats, speakhub: vSpeakHub, role: vRole, chat: vChat, claude: vClaude, spk: vSpk, spkpath: vSpkPath, home: vHome, unit: vUnit, learn: vLearn, grammar: vGrammar, quiz: vQuiz, result: vResult, settings: vSettings, review: vReviewStart, welcome: vWelcome, place: vPlace, placeResult: vPlaceResult, goal: vGoal, write: vWrite, speak: vSpeak, drill: vDrill}[VIEW.name] || vHome;
+  const f = {today: vToday, calendar: vCalendar, day: vDay, stats: vStats, speakhub: vSpeakHub, role: vRole, chat: vChat, claude: vClaude, spk: vSpk, spkpath: vSpkPath, home: vHome, unit: vUnit, learn: vLearn, grammar: vGrammar, quiz: vQuiz, result: vResult, settings: vSettings, review: vReviewStart, welcome: vWelcome, place: vPlace, placeResult: vPlaceResult, goal: vGoal, write: vWrite, speak: vSpeak}[VIEW.name] || vHome;
   $app.innerHTML = shell(f());
   const inp = $app.querySelector("input[autofocus]"); if (inp) inp.focus();
 }
@@ -238,10 +238,11 @@ function vUnit(){
       <small class="muted">${a.d}</small>${scored ? `<div class="bar"><i style="width:${v}%;${v >= PASS ? "background:var(--ok)" : ""}"></i></div><small>${v ? "Cao nhất: " + v + "%" : "Chưa làm"}</small>` : `<small>${s.used ? "✅ Đã luyện" : ""}</small>`}</button>`;
   });
   h += `</div>`;
-  if (u.words.length) {
-    h += `<div class="card"><h3 style="margin-top:0">Từ vựng của bài</h3><table class="words">`;
+  if (u.words.length && DR && DR.u.id === u.id) h += `<div class="card" id="vocab">${drBody()}</div>`;
+  else if (u.words.length) {
+    h += `<div class="card" id="vocab"><h3 style="margin-top:0">Từ vựng của bài</h3><table class="words">`;
     u.words.forEach(w => { h += `<tr><td>${sayBtn(w.en)} <b>${esc(w.en)}</b><br><small class="muted">${esc(w.ipa)}</small></td><td>${esc(w.vi)}<br><small class="muted">${esc(w.ex)}</small></td></tr>`; });
-    h += `</table><div class="row"><button data-act="drill" data-id="${u.id}">✍️ Dò từ (gõ Việt → Anh, rồi Anh → Việt)</button></div></div>`;
+    h += `</table><div class="row"><button data-act="drill" data-id="${u.id}">✍️ Dò từ ngay tại bảng (Việt → Anh, rồi Anh → Việt)</button></div></div>`;
   }
   return h;
 }
@@ -1174,45 +1175,50 @@ function drCheckOne(w, phase, ans){
   if (ms.includes(aa) || drNfc(w.vi) === aa) return {ok: true};
   return {ok: false, noMark: ms.some(m => drNoMark(m) === drNoMark(aa))};
 }
-function startDrill(u, fromLearn, learnMsg){ DR = {u, phase: "en", order: shuffle(u.words.map((_, i) => i)), checked: false, res: null, rounds: {en: 1, vi: 1}, fromLearn: !!fromLearn, learnMsg}; go({name: "drill"}); }
+function drFocus(){ setTimeout(() => { const c = document.getElementById("vocab"); if (c) c.scrollIntoView({block: "start"}); const f = $app.querySelector("input[data-dr]"); if (f) f.focus({preventScroll: true}); }, 30); }
+function startDrill(u, fromLearn, learnMsg){
+  const d = {u, phase: "en", order: shuffle(u.words.map((_, i) => i)), checked: false, res: null, rounds: {en: 1, vi: 1}, fromLearn: !!fromLearn, learnMsg};
+  if (VIEW.name !== "unit" || VIEW.id !== u.id) go({name: "unit", id: u.id});
+  DR = d; render(); drFocus();
+}
 function drCheck(){
   const ins = [...$app.querySelectorAll("input[data-dr]")];
   DR.res = ins.map(el => ({i: +el.dataset.dr, a: el.value, ...drCheckOne(DR.u.words[+el.dataset.dr], DR.phase, el.value)}));
   DR.checked = true;
   const wrong = DR.res.filter(r => !r.ok).length;
   if (!wrong) addXp(DR.phase === "en" ? 10 : 10); else DR.res.filter(r => !r.ok).forEach(r => srsAdd(DR.u.words[r.i].en));
-  render(); window.scrollTo(0, 0);
+  render(); const c = document.getElementById("vocab"); if (c) c.scrollIntoView({block: "start"});
 }
-function drReset(){ DR.order = shuffle(DR.order.slice()); DR.checked = false; DR.res = null; DR.rounds[DR.phase]++; render(); window.scrollTo(0, 0); setTimeout(() => { const f = $app.querySelector("input[data-dr]"); if (f) f.focus(); }, 30); }
+function drReset(){ DR.order = shuffle(DR.order.slice()); DR.checked = false; DR.res = null; DR.rounds[DR.phase]++; render(); drFocus(); }
 function drNext(){
-  if (DR.phase === "en") { DR.phase = "vi"; DR.order = shuffle(DR.order.slice()); DR.checked = false; DR.res = null; render(); window.scrollTo(0, 0); setTimeout(() => { const f = $app.querySelector("input[data-dr]"); if (f) f.focus(); }, 30); return; }
+  if (DR.phase === "en") { DR.phase = "vi"; DR.order = shuffle(DR.order.slice()); DR.checked = false; DR.res = null; render(); drFocus(); return; }
   const u = DR.u, tries = DR.rounds.en + DR.rounds.vi - 2, pct = Math.max(PASS, 100 - tries * 5);
   setBest(u.id, "learn", pct);
   VIEW = {name: "result", pct, title: "Học từ mới + Dò từ", msg: `Bạn đã dò đúng 100% cả hai chiều (${u.words.length} từ)${tries ? ` sau ${tries} lần làm lại` : " ngay lần đầu"}. ${DR.learnMsg || ""}`, back: u.id, redo: "learn"};
   DR = null; render();
 }
-function vDrill(){
+function drBody(){
   const u = DR.u, isEn = DR.phase === "en", wrong = DR.res ? DR.res.filter(r => !r.ok).length : 0, total = u.words.length;
-  let h = `<button class="back" data-act="unit" data-id="${u.id}">← Thoát</button>
-  <div class="card"><span class="muted">${esc(u.t)} · Dò từ vựng</span><h2 style="margin:2px 0">${isEn ? "Bước 1/2: Nhìn nghĩa tiếng Việt → gõ từ tiếng Anh" : "Bước 2/2: Nhìn từ tiếng Anh → gõ nghĩa tiếng Việt"}</h2>
-  <span class="muted">Thứ tự luôn được xáo trộn. Sai dù chỉ 1 từ là phải làm lại cả lượt. Lượt thứ ${DR.rounds[DR.phase]}.${isEn ? "" : " Có nhiều nghĩa thì chỉ cần ghi 1 nghĩa đúng, nhớ gõ đủ dấu."}</span></div>`;
+  let h = `<div class="drhead"><h3 style="margin:0">✍️ Dò từ vựng · ${isEn ? "Bước 1/2: nghĩa tiếng Việt → gõ tiếng Anh" : "Bước 2/2: tiếng Anh → gõ nghĩa tiếng Việt"}</h3>
+  <button class="ghost small" data-act="dr-quit">✕ Thoát dò</button></div>
+  <p class="muted" style="margin:4px 0 10px">Thứ tự luôn xáo trộn. Sai dù 1 từ là phải làm lại cả lượt. Lượt ${DR.rounds[DR.phase]}.${isEn ? "" : " Nhiều nghĩa thì ghi 1 nghĩa đúng, gõ đủ dấu."}</p>`;
   if (DR.checked) h += wrong
-    ? `<div class="warn drsum"><b>Sai ${wrong}/${total} từ.</b> Xem đáp án đúng bên dưới rồi bấm <b>Làm lại</b> – thứ tự sẽ được xáo trộn lại.</div>`
+    ? `<div class="warn drsum"><b>Sai ${wrong}/${total} từ.</b> Xem đáp án rồi bấm <b>Làm lại</b> – thứ tự sẽ xáo trộn lại.</div>`
     : `<div class="note drsum"><b>Đúng 100%! 🎉</b> ${isEn ? "Tiếp theo: đảo chiều, gõ nghĩa tiếng Việt." : "Bạn đã hoàn thành cả hai chiều."}</div>`;
-  h += `<div class="card"><table class="words drill">`;
+  h += `<table class="words drill">`;
   DR.order.forEach((wi, n) => {
     const w = u.words[wi], r = DR.res && DR.res.find(x => x.i === wi);
-    const prompt = isEn ? `<b>${esc(w.vi)}</b>` : `${sayBtn(w.en)} <b>${esc(w.en)}</b> <small class="muted">${esc(w.ipa || "")}</small>`;
+    const prompt = isEn ? `<b>${esc(w.vi)}</b>${w.ex && r && !r.ok ? `` : ``}` : `${sayBtn(w.en)} <b>${esc(w.en)}</b><br><small class="muted">${esc(w.ipa || "")}</small>`;
     const answer = isEn ? w.en : w.vi;
-    h += `<tr class="${r ? (r.ok ? "dok" : "dbad") : ""}"><td class="dn">${n + 1}</td><td>${prompt}</td><td>
+    h += `<tr class="${r ? (r.ok ? "dok" : "dbad") : ""}"><td class="dn">${n + 1}</td><td class="dp">${prompt}</td><td>
       <input type="text" data-dr="${wi}" autocomplete="off" spellcheck="false" placeholder="${isEn ? "gõ từ tiếng Anh" : "gõ nghĩa tiếng Việt"}" value="${r ? esc(r.a) : ""}" ${DR.checked ? "readonly" : ""}>
-      ${r && !r.ok ? `<div class="dfix">✗ Đáp án: <b>${esc(answer)}</b>${r.noMark ? " <i>(bạn gõ thiếu/sai dấu)</i>" : ""}${isEn ? " " + sayBtn(w.en) : ""}</div>` : r ? `<div class="dfix okc">✓</div>` : ""}</td></tr>`;
+      ${r && !r.ok ? `<div class="dfix">✗ Đáp án: <b>${esc(answer)}</b>${r.noMark ? " <i>(thiếu/sai dấu)</i>" : ""}${isEn ? " " + sayBtn(w.en) : ""}</div>` : r ? `<div class="dfix okc">✓</div>` : ""}</td></tr>`;
   });
   h += `</table><div class="row">`;
   if (!DR.checked) h += `<button data-act="dr-check">Kiểm tra (Enter ở ô cuối)</button>`;
   else if (wrong) h += `<button data-act="dr-reset">↻ Làm lại (xáo trộn)</button>`;
   else h += `<button data-act="dr-next">${isEn ? "Đảo chiều: Anh → Việt →" : "Hoàn thành bài học từ ✓"}</button>`;
-  return h + `</div></div>`;
+  return h + `</div>`;
 }
 
 function applyTheme(){ const t = S.settings.theme; if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; }
@@ -1300,6 +1306,7 @@ const ACT = {
   "theme-cycle": () => { const o = ["", "light", "dark"]; S.settings.theme = o[(o.indexOf(S.settings.theme || "") + 1) % 3]; save(); applyTheme(); render(); },
   "dr-reset": () => drReset(),
   "dr-next": () => drNext(),
+  "dr-quit": () => { DR = null; render(); },
   mc: d => { const it = Q.items[Q.i]; if (it.done) return; it.chosen = it.options[+d.k]; grade(it, it.chosen === it.answer); if (it.sayAfter && it.chosen === it.answer) speak(it.sayAfter); },
   check: () => check(),
   next: () => next(),
@@ -1358,7 +1365,7 @@ document.addEventListener("keydown", e => {
   if (e.target.tagName === "TEXTAREA") return;
   if (e.key === "Enter" && e.target.id === "rans") { e.preventDefault(); return roleCheck(); }
   if (e.key === "Enter" && e.target.id === "cin") { e.preventDefault(); return chatSend(false); }
-  if (e.key === "Enter" && VIEW.name === "drill" && DR && e.target.dataset && e.target.dataset.dr !== undefined) {
+  if (e.key === "Enter" && VIEW.name === "unit" && DR && e.target.dataset && e.target.dataset.dr !== undefined) {
     e.preventDefault(); if (DR.checked) return;
     const ins = [...$app.querySelectorAll("input[data-dr]")], k = ins.indexOf(e.target);
     return k < ins.length - 1 ? ins[k + 1].focus() : drCheck();
