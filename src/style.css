@@ -207,3 +207,5 @@ table.drill td.dp{width:40%}
 .dfix{display:flex;align-items:center;gap:8px;line-height:1}
 .dfix .dmark{width:14px;text-align:center;font-weight:700}
 .dfix .say{padding:4px 9px;font-size:14px;line-height:1;margin:0;display:inline-flex;align-items:center;justify-content:center}
+svg.spk{vertical-align:-0.35em;flex:none;margin:-3px 0}
+button.say,button[data-act="say"],button[data-act="replay"]{display:inline-flex;align-items:center;gap:5px}

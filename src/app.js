@@ -98,6 +98,8 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">"
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const pick = (arr, n, not) => shuffle(arr.filter(x => x !== not)).slice(0, n);
 const norm = s => String(s).toLowerCase().replace(/[’‘`]/g, "'").replace(/[.,!?;:"“”()\-–—]/g, " ").replace(/\s+/g, " ").trim();
+// Icon loa vẽ bằng SVG (emoji 🔊 hiển thị khác nhau giữa các máy, có font vẽ loa chếch lên trời)
+const SPK_ICON = `<svg class="spk" viewBox="0 0 24 24" width="1.7em" height="1.7em" aria-hidden="true"><defs><linearGradient id="spkg" x1="0" x2="1"><stop offset="0" stop-color="#f2f2f2"/><stop offset="1" stop-color="#a9a9a9"/></linearGradient></defs><path d="M3 8.6h3.6v6.8H3z" fill="#8c8c8c" stroke="#1b1b1b" stroke-width="1.1" stroke-linejoin="round"/><path d="M6.6 8.6 11.6 4.6v14.8l-5-4z" fill="url(#spkg)" stroke="#1b1b1b" stroke-width="1.1" stroke-linejoin="round"/><g fill="none" stroke-linecap="round"><path d="M14.2 9.3a3.8 3.8 0 0 1 0 5.4" stroke="#1b1b1b" stroke-width="3"/><path d="M16.8 7a7.2 7.2 0 0 1 0 10" stroke="#1b1b1b" stroke-width="3"/><path d="M14.2 9.3a3.8 3.8 0 0 1 0 5.4" stroke="#33b5f0" stroke-width="1.5"/><path d="M16.8 7a7.2 7.2 0 0 1 0 10" stroke="#33b5f0" stroke-width="1.5"/></g></svg>`;
 const sayBtn = (t, label) => `<button class="say" data-act="say" data-t="${esc(t)}" title="Nghe">${label || "🔊"}</button>`;
 function editDist(a, b){
   const m = a.length, n = b.length, d = Array.from({length: m + 1}, (_, i) => [i]);
@@ -165,7 +167,7 @@ function header(){
 }
 function render(){
   const f = {today: vToday, calendar: vCalendar, day: vDay, stats: vStats, speakhub: vSpeakHub, role: vRole, chat: vChat, claude: vClaude, spk: vSpk, spkpath: vSpkPath, home: vHome, unit: vUnit, learn: vLearn, grammar: vGrammar, quiz: vQuiz, result: vResult, settings: vSettings, review: vReviewStart, welcome: vWelcome, place: vPlace, placeResult: vPlaceResult, goal: vGoal, write: vWrite, uwrite: vUWrite, speak: vSpeak}[VIEW.name] || vHome;
-  $app.innerHTML = shell(f());
+  $app.innerHTML = shell(f()).replaceAll("🔊", SPK_ICON);
   const inp = $app.querySelector("input[autofocus]"); if (inp) inp.focus();
 }
 
@@ -1314,7 +1316,7 @@ function drBody(){
     const prompt = isEn ? `<b>${esc(w.vi)}</b>${w.ex && r && !r.ok ? `` : ``}` : `${sayBtn(w.en)} <b>${esc(w.en)}</b><br><small class="muted">${esc(w.ipa || "")}</small>`;
     const answer = isEn ? w.en : w.vi;
     h += `<tr class="${r ? (r.ok ? "dok" : "dbad") : ""}"><td class="dn">${n + 1}</td><td class="dp">${prompt}</td><td>
-      <input type="text" data-dr="${wi}" autocomplete="off" spellcheck="false" placeholder="${isEn ? "gõ từ tiếng Anh" : "gõ nghĩa tiếng Việt"}" value="${r ? esc(r.a) : ""}" ${DR.checked ? "readonly" : ""}>
+      <input type="text" data-dr="${wi}" autocomplete="off" spellcheck="false" value="${r ? esc(r.a) : ""}" ${DR.checked ? "readonly" : ""}>
       ${r ? `<div class="dfix${r.ok ? " okc" : ""}"><span class="dmark">${r.ok ? "✓" : "✗"}</span>${sayBtn(w.en)}${r.ok ? "" : `<span>Đáp án: <b>${esc(answer)}</b>${r.noMark ? " <i>(thiếu/sai dấu)</i>" : ""}</span>`}</div>` : ""}</td></tr>`;
   });
   h += `</table><div class="row">`;
