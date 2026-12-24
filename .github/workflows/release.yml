@@ -1,0 +1,30 @@
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-go@v5
+        with: { go-version-file: windows/go-src/go.mod }
+      - name: Set version from tag
+        run: echo "${GITHUB_REF_NAME#v}" > src/VERSION
+      - name: Build HTML
+        run: python3 src/build.py
+      - name: Build Windows exe
+        working-directory: windows/go-src
+        run: |
+          cp ../../JEnglish.html index.html
+          cp ../../src/VERSION VERSION
+          GOOS=windows GOARCH=amd64 go build -ldflags "-H windowsgui -s -w" -o JEnglish.exe .
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            windows/go-src/JEnglish.exe
+            JEnglish.html
