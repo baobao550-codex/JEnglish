@@ -204,3 +204,4 @@ table.drill tr.dbad input{border-color:#ef4444;background:#fef2f2}
 button.themebtn{background:transparent;color:var(--muted);border:1px solid var(--line);padding:1px 8px;font-size:.85em;font-weight:500;border-radius:999px}
 .drhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 table.drill td.dp{width:40%}
+.dfix .say{padding:2px 8px;font-size:13px;vertical-align:middle;margin-left:4px}

@@ -1315,7 +1315,7 @@ function drBody(){
     const answer = isEn ? w.en : w.vi;
     h += `<tr class="${r ? (r.ok ? "dok" : "dbad") : ""}"><td class="dn">${n + 1}</td><td class="dp">${prompt}</td><td>
       <input type="text" data-dr="${wi}" autocomplete="off" spellcheck="false" placeholder="${isEn ? "gõ từ tiếng Anh" : "gõ nghĩa tiếng Việt"}" value="${r ? esc(r.a) : ""}" ${DR.checked ? "readonly" : ""}>
-      ${r && !r.ok ? `<div class="dfix">✗ Đáp án: <b>${esc(answer)}</b>${r.noMark ? " <i>(thiếu/sai dấu)</i>" : ""}${isEn ? " " + sayBtn(w.en) : ""}</div>` : r ? `<div class="dfix okc">✓</div>` : ""}</td></tr>`;
+      ${r && !r.ok ? `<div class="dfix">✗ Đáp án: <b>${esc(answer)}</b>${r.noMark ? " <i>(thiếu/sai dấu)</i>" : ""} ${sayBtn(w.en)}</div>` : r ? `<div class="dfix okc">✓ ${sayBtn(w.en)}</div>` : ""}</td></tr>`;
   });
   h += `</table><div class="row">`;
   if (!DR.checked) h += `<button data-act="dr-check">Kiểm tra (Enter ở ô cuối)</button>`;
