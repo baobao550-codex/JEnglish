@@ -1,5 +1,7 @@
 :root{color-scheme:light dark;accent-color:var(--pri);--bg:#f3f8f5;--card:#fff;--text:#0b1a12;--muted:#55695d;--line:#d9e6de;--pri:#15803d;--pri2:#e6f6ec;--onpri:#fff;--ok:#16a34a;--okbg:#dcfce7;--bad:#dc2626;--badbg:#fee2e2;--r:14px}
-@media (prefers-color-scheme:dark){:root{--bg:#07130d;--card:#11201a;--text:#effaf2;--muted:#9db8a8;--line:#26392f;--pri:#4ade80;--pri2:#12361f;--onpri:#052e16;--okbg:#14532d;--badbg:#7f1d1d}}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark;--bg:#07130d;--card:#11201a;--text:#effaf2;--muted:#9db8a8;--line:#26392f;--pri:#4ade80;--pri2:#12361f;--onpri:#052e16;--okbg:#14532d;--badbg:#7f1d1d}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#07130d;--card:#11201a;--text:#effaf2;--muted:#9db8a8;--line:#26392f;--pri:#4ade80;--pri2:#12361f;--onpri:#052e16;--okbg:#14532d;--badbg:#7f1d1d}}
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
 button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:10px 16px;background:var(--pri);color:var(--onpri);font-weight:600}
@@ -178,3 +180,25 @@ table.drill tr.dok input{border-color:#22c55e;background:#f0fdf4}
 table.drill tr.dbad input{border-color:#ef4444;background:#fef2f2}
 .dfix{font-size:14px;color:#b91c1c;margin-top:4px}.dfix.okc{color:#15803d}
 .drsum{font-size:16px}
+
+/* v2.2.2 nền tối: ghi đè các màu viết cứng */
+:root[data-theme=dark] .warn{background:#3b2a06;color:#fde68a}
+:root[data-theme=dark] .fbline.tip2{background:#3b2a06;color:#fde68a}
+:root[data-theme=dark] .note{background:#0f2a1b;border-color:#1f5134;color:#bbf7d0}
+:root[data-theme=dark] .dot{background:#1c2e25;color:#cbd5e1}
+:root[data-theme=dark] .dot.g{background:#14532d;color:#bbf7d0}
+:root[data-theme=dark] .dot.y{background:#4a3b06;color:#fde68a}
+:root[data-theme=dark] .dot.r{background:#5b1a1a;color:#fecaca}
+:root[data-theme=dark] .sw.ok{color:#4ade80}
+:root[data-theme=dark] .sw.near{background:#4a3b06;color:#fde68a}
+:root[data-theme=dark] .sw.bad{background:#5b1a1a;color:#fca5a5}
+:root[data-theme=dark] .sw.miss{background:#5b1a1a;color:#fca5a5}
+:root[data-theme=dark] .unit .bar{background:#26392f}
+:root[data-theme=dark] table.drill tr.dok input{background:#0f2a1b;border-color:#22c55e}
+:root[data-theme=dark] table.drill tr.dbad input{background:#3a1212;border-color:#ef4444}
+:root[data-theme=dark] .dfix{color:#fca5a5}
+:root[data-theme=dark] .dfix.okc{color:#4ade80}
+:root[data-theme=dark] .toast{background:#4ade80;color:#052e16}
+:root[data-theme=dark] input, :root[data-theme=dark] select, :root[data-theme=dark] textarea{background:var(--card);color:var(--text);border-color:var(--line)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .warn{background:#3b2a06;color:#fde68a}:root:not([data-theme=light]) .fbline.tip2{background:#3b2a06;color:#fde68a}:root:not([data-theme=light]) .note{background:#0f2a1b;border-color:#1f5134;color:#bbf7d0}:root:not([data-theme=light]) .dot{background:#1c2e25;color:#cbd5e1}:root:not([data-theme=light]) .dot.g{background:#14532d;color:#bbf7d0}:root:not([data-theme=light]) .dot.y{background:#4a3b06;color:#fde68a}:root:not([data-theme=light]) .dot.r{background:#5b1a1a;color:#fecaca}:root:not([data-theme=light]) .sw.ok{color:#4ade80}:root:not([data-theme=light]) .sw.near{background:#4a3b06;color:#fde68a}:root:not([data-theme=light]) .sw.bad{background:#5b1a1a;color:#fca5a5}:root:not([data-theme=light]) .sw.miss{background:#5b1a1a;color:#fca5a5}:root:not([data-theme=light]) .unit .bar{background:#26392f}:root:not([data-theme=light]) table.drill tr.dok input{background:#0f2a1b;border-color:#22c55e}:root:not([data-theme=light]) table.drill tr.dbad input{background:#3a1212;border-color:#ef4444}:root:not([data-theme=light]) .dfix{color:#fca5a5}:root:not([data-theme=light]) .dfix.okc{color:#4ade80}:root:not([data-theme=light]) .toast{background:#4ade80;color:#052e16}:root:not([data-theme=light]) input, :root:not([data-theme=light]) select, :root:not([data-theme=light]) textarea{background:var(--card);color:var(--text);border-color:var(--line)}}
+button.themebtn{background:transparent;color:var(--muted);border:1px solid var(--line);padding:1px 8px;font-size:.85em;font-weight:500;border-radius:999px}

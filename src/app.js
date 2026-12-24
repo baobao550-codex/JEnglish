@@ -455,6 +455,7 @@ function vSettings(){
   <label class="set">Cấp độ hiện tại: <b>${LEVELS[S.place || 0].id} – ${esc(LEVELS[S.place || 0].name)}</b>${S.place == null ? " (chưa làm bài kiểm tra xếp lớp)" : ""}
   <br><button class="ghost small" data-act="place-start" style="margin-top:6px">📝 Làm bài kiểm tra xếp lớp</button></label>
   <label class="set"><input type="checkbox" id="unlock" ${st.unlockAll ? "checked" : ""}> Mở khóa tất cả bài (học tự do, không cần theo thứ tự)</label>
+  <label class="set">Giao diện<select id="theme"><option value="" ${!st.theme ? "selected" : ""}>🖥️ Theo Windows (tự động)</option><option value="light" ${st.theme === "light" ? "selected" : ""}>☀️ Nền sáng</option><option value="dark" ${st.theme === "dark" ? "selected" : ""}>🌙 Nền tối</option></select></label>
   <label class="set">Giờ học mỗi ngày (dùng cho nhắc nhở lịch .ics)<input type="time" id="studyTime" value="${esc(st.studyTime || "20:00")}"></label>
   <hr style="border:0;border-top:1px solid var(--line)">
   <h3>🤖 Trò chuyện với AI trong app (nâng cao, không bắt buộc)</h3>
@@ -608,7 +609,7 @@ function shell(body){
   return `<div class="layout"><nav class="side">
     <div class="brand" data-act="nav" data-v="today">${LOGO}<span>J<b>English</b></span></div>
     ${NAV.map(([v, ic, n]) => `<button class="nav${cur === v ? " on" : ""}" data-act="nav" data-v="${v}"><span class="ni">${ic}</span><span class="nl">${n}${v === "review" && due ? ` <em>${due}</em>` : ""}</span></button>`).join("")}
-    <div class="side-foot"><div>🔥 <b>${streakNow()}</b> ngày liên tiếp</div><div>⏱️ Hôm nay: <b>${mins}</b>/90 phút</div><div class="muted">v${esc(APP_VERSION)}</div></div>
+    <div class="side-foot"><div>🔥 <b>${streakNow()}</b> ngày liên tiếp</div><div>⏱️ Hôm nay: <b>${mins}</b>/90 phút</div><div class="muted">v${esc(APP_VERSION)} · <button class="themebtn" data-act="theme-cycle" title="Đổi giao diện sáng/tối">${({light: "☀️ Sáng", dark: "🌙 Tối"})[S.settings.theme] || "🖥️ Theo Windows"}</button></div></div>
   </nav><main><div class="wrap">${UPDATE && UPDATE.hasUpdate ? `<div class="update-bar">🔄 Đã có phiên bản mới <b>v${esc(UPDATE.latest)}</b>. <button class="small" data-act="do-update">Cập nhật ngay</button></div>` : ""}
   <div class="topstats"><span class="stat">⭐ ${S.dayXp[today()] || 0}/${S.settings.goal} XP</span><span class="stat">📚 ${Object.keys(S.srs).length} từ</span><span class="stat">🔥 ${streakNow()}</span></div>
   ${body}</div></main></div>`;
@@ -1214,6 +1215,8 @@ function vDrill(){
   return h + `</div></div>`;
 }
 
+function applyTheme(){ const t = S.settings.theme; if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; }
+applyTheme();
 window.JE_DEBUG = {get DR(){ return DR; }, get STT(){ return STT; }, get SPR(){ return SPR; }, sttLoad, spkAlign, SPEAK_PATH, render};
 // ---------- Sự kiện ----------
 const planDate = dstr => { const d = parseDs(dstr); return d < P0 ? P0 : d; };
@@ -1294,6 +1297,7 @@ const ACT = {
   fc: d => fcAnswer(d.v === "1"),
   drill: d => startDrill(uById(d.id), false),
   "dr-check": () => drCheck(),
+  "theme-cycle": () => { const o = ["", "light", "dark"]; S.settings.theme = o[(o.indexOf(S.settings.theme || "") + 1) % 3]; save(); applyTheme(); render(); },
   "dr-reset": () => drReset(),
   "dr-next": () => drNext(),
   mc: d => { const it = Q.items[Q.i]; if (it.done) return; it.chosen = it.options[+d.k]; grade(it, it.chosen === it.answer); if (it.sayAfter && it.chosen === it.answer) speak(it.sayAfter); },
@@ -1335,6 +1339,7 @@ $app.addEventListener("change", e => {
   else if (t.id === "unlock") { st.unlockAll = t.checked; save(); }
   else if (t.id === "apiKey") { st.apiKey = t.value.trim(); save(); }
   else if (t.id === "aiModel") { st.aiModel = t.value; save(); }
+  else if (t.id === "theme") { st.theme = t.value; save(); applyTheme(); }
   else if (t.id === "sttModel") { st.sttModel = t.value; STT.pipe = null; save(); }
   else if (t.id === "studyTime") { st.studyTime = t.value; save(); }
   else if (t.dataset.plan != null) { planMark(t.dataset.d, +t.dataset.plan, t.checked); render(); }
