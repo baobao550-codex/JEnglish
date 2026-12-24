@@ -204,4 +204,8 @@ table.drill tr.dbad input{border-color:#ef4444;background:#fef2f2}
 button.themebtn{background:transparent;color:var(--muted);border:1px solid var(--line);padding:1px 8px;font-size:.85em;font-weight:500;border-radius:999px}
 .drhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 table.drill td.dp{width:40%}
-.dfix .say{padding:2px 8px;font-size:13px;vertical-align:middle;margin-left:4px}
+.dfix{display:flex;align-items:center;gap:8px;line-height:1}
+.dfix .dmark{width:14px;text-align:center;font-weight:700}
+.dfix .say{padding:4px 9px;font-size:14px;line-height:1;margin:0;display:inline-flex;align-items:center;justify-content:center}
+svg.spk{vertical-align:-0.35em;flex:none;margin:-3px 0}
+button.say,button[data-act="say"],button[data-act="replay"]{display:inline-flex;align-items:center;gap:5px}
