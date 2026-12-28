@@ -73,9 +73,9 @@ func main() {
 		return "ok"
 	})
 
-	// Mở liên kết claude.ai trong trình duyệt mặc định (chỉ cho phép claude.ai).
+	// Mở liên kết claude.ai trong trình duyệt mặc định (chỉ cho phép claude.ai và jlifevn.com).
 	w.Bind("jeOpenURL", func(u string) string {
-		if !strings.HasPrefix(u, "https://claude.ai/") {
+		if !strings.HasPrefix(u, "https://claude.ai/") && !strings.HasPrefix(u, "https://jlifevn.com/") {
 			return "blocked"
 		}
 		if err := exec.Command("rundll32", "url.dll,FileProtocolHandler", u).Start(); err != nil {

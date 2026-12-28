@@ -60,7 +60,14 @@ function load(){
   return defaults();
 }
 let S = load();
-function save(){ try { localStorage.setItem(LS, JSON.stringify(S)); } catch(e) {} }
+let SYNC = null;               // tạo ở cuối tệp, xem sync.js
+const PAD = !!window.JE_ANDROID; // đang chạy trong app Android
+function save(){ try { localStorage.setItem(LS, JSON.stringify(S)); } catch(e) {} if (SYNC) SYNC.touch(); }
+function saveFile(name, type, text){
+  if (window.jeSaveFile) return window.jeSaveFile(name, type, text).then(ok => { if (ok) toast("Đã lưu " + name); });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
 function dayStr(t){ const d = new Date(t); return d.getFullYear() + "-" + (d.getMonth()+1) + "-" + d.getDate(); }
 function today(){ return dayStr(Date.now()); }
 function streakNow(){ return (S.lastDay === today() || S.lastDay === dayStr(Date.now() - DAY)) ? S.streak : 0; }
@@ -493,7 +500,7 @@ function startReview(all){
 function vSettings(){
   const st = S.settings;
   const opts = VOICES.map(v => `<option value="${esc(v.name)}" ${v.name === st.voice ? "selected" : ""}>${esc(v.name)} (${esc(v.lang)})${v.localService ? "" : " – cần mạng"}</option>`).join("");
-  return `<button class="back" data-act="home">← Trang chủ</button><div class="card"><h2 style="margin-top:0">Cài đặt</h2>
+  return `<button class="back" data-act="home">← Trang chủ</button>${accountCard()}<div class="card"><h2 style="margin-top:0">Cài đặt</h2>
   <label class="set">Giọng đọc<select id="voice">${opts || `<option>Không tìm thấy giọng tiếng Anh trên máy</option>`}</select>
   <small class="muted">Chọn giọng không có chữ "cần mạng" để dùng hoàn toàn offline.</small></label>
   <label class="set">Tốc độ đọc: <b id="rv">${st.rate}</b><input type="range" id="rate" min="0.5" max="1.3" step="0.1" value="${st.rate}"></label>
@@ -502,7 +509,7 @@ function vSettings(){
   <label class="set">Cấp độ hiện tại: <b>${LEVELS[S.place || 0].id} – ${esc(LEVELS[S.place || 0].name)}</b>${S.place == null ? " (chưa làm bài kiểm tra xếp lớp)" : ""}
   <br><button class="ghost small" data-act="place-start" style="margin-top:6px">📝 Làm bài kiểm tra xếp lớp</button></label>
   <label class="set"><input type="checkbox" id="unlock" ${st.unlockAll ? "checked" : ""}> Mở khóa tất cả bài (học tự do, không cần theo thứ tự)</label>
-  <label class="set">Giao diện<select id="theme"><option value="" ${!st.theme ? "selected" : ""}>🖥️ Theo Windows (tự động)</option><option value="light" ${st.theme === "light" ? "selected" : ""}>☀️ Nền sáng</option><option value="dark" ${st.theme === "dark" ? "selected" : ""}>🌙 Nền tối</option></select></label>
+  <label class="set">Giao diện<select id="theme"><option value="" ${!st.theme ? "selected" : ""}>🖥️ Theo máy (tự động)</option><option value="light" ${st.theme === "light" ? "selected" : ""}>☀️ Nền sáng</option><option value="dark" ${st.theme === "dark" ? "selected" : ""}>🌙 Nền tối</option></select></label>
   <label class="set">Giờ học mỗi ngày (dùng cho nhắc nhở lịch .ics)<input type="time" id="studyTime" value="${esc(st.studyTime || "20:00")}"></label>
   <hr style="border:0;border-top:1px solid var(--line)">
   <h3>🤖 Trò chuyện với AI trong app (nâng cao, không bắt buộc)</h3>
@@ -512,16 +519,55 @@ function vSettings(){
   <hr style="border:0;border-top:1px solid var(--line)">
   <h3>🎯 Bộ nhận giọng nói (chấm điểm luyện nói)</h3>
   <p class="muted">Chạy ngay trên máy, miễn phí. Lần đầu cần mạng để tải về, sau đó dùng offline.</p>
-  <label class="set">Mô hình<select id="sttModel">${STT_MODELS.map(([v, n]) => `<option value="${v}" ${v === (st.sttModel || STT_MODELS[0][0]) ? "selected" : ""}>${n}</option>`).join("")}</select></label>
+  <label class="set">Mô hình<select id="sttModel">${STT_MODELS.map(([v, n]) => `<option value="${v}" ${v === (st.sttModel || STT_DEF) ? "selected" : ""}>${n}</option>`).join("")}</select></label>
   <hr style="border:0;border-top:1px solid var(--line)">
-  <h3>🔄 Cập nhật</h3><p class="muted">Phiên bản hiện tại: <b>v${esc(APP_VERSION)}</b>. Bản .exe tự kiểm tra bản mới trên GitHub mỗi lần mở.</p>
+  <h3>🔄 Cập nhật</h3><p class="muted">Phiên bản hiện tại: <b>v${esc(APP_VERSION)}</b>. ${PAD ? "App tự tải bản mới khi có mạng và dùng ngay từ lần mở sau." : "App tự kiểm tra bản mới mỗi lần mở."}</p>
   <div class="row" style="justify-content:flex-start"><button class="ghost" data-act="check-update">Kiểm tra cập nhật</button>${UPDATE && UPDATE.hasUpdate ? `<button data-act="do-update">Cập nhật lên v${esc(UPDATE.latest)}</button>` : ""}</div>
   ${UPDATE && UPDATE.msg ? `<p>${esc(UPDATE.msg)}</p>` : ""}
   <hr style="border:0;border-top:1px solid var(--line)">
-  <h3>Sao lưu tiến độ</h3><p class="muted">Tiến độ được lưu trong trình duyệt trên máy này. Xuất file để chuyển sang máy khác hoặc phòng khi xóa dữ liệu trình duyệt.</p>
+  <h3>Sao lưu tiến độ</h3><p class="muted">Tiến độ được lưu trên máy này. Đăng nhập tài khoản JLife ở trên để dùng chung với máy khác, hoặc xuất file để tự cất một bản.</p>
   <div class="row" style="justify-content:flex-start"><button class="ghost" data-act="export">⬇️ Xuất file</button>
   <label class="ghost" style="padding:9px 14px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;color:var(--pri);font-weight:600">⬆️ Nhập file<input type="file" id="import" accept=".json" hidden></label>
   <button class="ghost" data-act="reset" style="color:var(--bad)">Xóa toàn bộ tiến độ</button></div></div>`;
+}
+
+// ---------- Tài khoản JLife ----------
+const hhmm = t => { const d = new Date(t), p = n => String(n).padStart(2, "0"); return (dayStr(t) === today() ? "" : d.getDate() + "/" + (d.getMonth() + 1) + " ") + p(d.getHours()) + ":" + p(d.getMinutes()); };
+function syncState(){ // [màu chấm, chữ]
+  if (!SYNC || !SYNC.user) return ["", "Chưa đăng nhập JLife"];
+  if (SYNC.st.offline) return ["off", "Mất mạng, sẽ đồng bộ sau"];
+  if (SYNC.st.err) return ["bad", "Chưa đồng bộ được"];
+  if (SYNC.st.busy && !SYNC.last) return ["off", "Đang đồng bộ…"];
+  return ["ok", SYNC.last ? "Đã đồng bộ " + hhmm(SYNC.last) : "Đang đồng bộ…"];
+}
+let LOGIN = {busy: false, err: "", name: ""};
+function accountCard(){
+  const u = SYNC && SYNC.user;
+  if (!u) return `<div class="card" id="acc"><h2 style="margin-top:0">👤 Tài khoản JLife</h2><p class="muted" style="margin-top:0">Đăng nhập cùng một tài khoản trên máy tính và máy tính bảng, tiến độ học sẽ tự đồng bộ.</p>
+    <label class="set">Tên đăng nhập hoặc email<input type="text" id="jl-name" autocomplete="username" autocapitalize="none" spellcheck="false" value="${esc(LOGIN.name)}"></label>
+    <label class="set">Mật khẩu<input type="password" id="jl-pass" autocomplete="current-password"></label>
+    ${LOGIN.err || SYNC && SYNC.st.err ? `<div class="warn">${esc(LOGIN.err || SYNC.st.err)}</div>` : ""}
+    <div class="row" style="justify-content:flex-start"><button data-act="sync-login" ${LOGIN.busy ? "disabled" : ""}>${LOGIN.busy ? "Đang đăng nhập…" : "Đăng nhập"}</button><button class="ghost" data-act="jlife-web">Tạo tài khoản ở jlifevn.com</button></div></div>`;
+  return `<div class="card" id="acc"><h2 style="margin-top:0">👤 Tài khoản JLife</h2><div class="review-banner"><div><b>${esc(u.fullName || u.username)}</b> <span class="muted">@${esc(u.username)}</span><br><span class="muted"><i class="sdot ${syncState()[0]}"></i>${syncState()[1]}</span></div>
+    <div class="row" style="margin:0"><button class="ghost small" data-act="sync-now" ${SYNC.st.busy ? "disabled" : ""}>Đồng bộ ngay</button><button class="ghost small" data-act="sync-out">Đăng xuất</button></div></div>
+    ${SYNC.st.err ? `<div class="warn" style="margin:10px 0 0">${esc(SYNC.st.err)}</div>` : ""}</div>`;
+}
+async function syncLogin(){
+  const n = document.getElementById("jl-name").value.trim(), p = document.getElementById("jl-pass").value; if (LOGIN.busy) return;
+  LOGIN = {busy: false, err: "", name: n};
+  if (!n || !p) { LOGIN.err = "Nhập tên đăng nhập và mật khẩu nhé."; return render(); }
+  LOGIN.busy = true; render();
+  LOGIN.err = await SYNC.login(n, p); LOGIN.busy = false;
+  if (!LOGIN.err) { applyTheme(); toast("Đã đăng nhập JLife"); }
+  render();
+}
+// Dữ liệu từ máy khác về: chỉ vẽ lại những màn hình không làm dở việc gì.
+const CALM = ["today", "home", "calendar", "day", "stats", "speakhub", "spkpath", "welcome", "settings", "unit", "review"];
+function syncPaint(){
+  if (VIEW.name === "welcome" && (S.placeSeen || S.place != null || S.xp)) return go({name:"today"});
+  const f = document.activeElement, typing = f && $app.contains(f) && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName) && f.type !== "checkbox";
+  if (CALM.includes(VIEW.name) && !DR && !typing) { const y = scrollY; render(); scrollTo(0, y); return; }
+  const s = $app.querySelector(".syncst"); if (s) s.innerHTML = `<i class="sdot ${syncState()[0]}"></i>${syncState()[1]}`;
 }
 
 // ---------- Bài kiểm tra xếp lớp (thích ứng: lên cấp khi đúng ≥ 4/5) ----------
@@ -537,7 +583,8 @@ function startPlace(){ PT = {li: 0, items: ptBuild(0), i: 0, ok: 0, log: []}; go
 function vWelcome(){
   return `<div class="card center"><div style="font-size:3em">👋</div><h2>Chào mừng đến với JEnglish!</h2>
   <p>Làm bài kiểm tra xếp lớp ngắn (5 đến 25 câu, khoảng 3–10 phút) để bắt đầu đúng trình độ của bạn.<br><span class="muted">Bài test đi từ dễ đến khó và dừng khi bạn không còn trả lời chắc chắn.</span></p>
-  <div class="row"><button data-act="place-start">📝 Làm bài kiểm tra</button><button class="ghost" data-act="place-skip">Học từ đầu (A1)</button></div></div>`;
+  <div class="row"><button data-act="place-start">📝 Làm bài kiểm tra</button><button class="ghost" data-act="place-skip">Học từ đầu (A1)</button></div></div>
+  ${SYNC && SYNC.user ? "" : `<div class="card center"><b>Đã học JEnglish trên máy khác?</b><p class="muted" style="margin:4px 0 0">Đăng nhập tài khoản JLife để lấy lại tiến độ.</p><div class="row"><button class="ghost" data-act="settings">Đăng nhập JLife</button></div></div>`}`;
 }
 function vPlace(){
   const it = PT.items[PT.i], l = LEVELS[PT.li], done = PT.li * PT_PER + PT.i;
@@ -604,7 +651,7 @@ function askCheck(task, text, lv){
   const q = encodeURIComponent(full).length < 1800 ? full : short; // liên kết quá dài có thể không mở được trên Windows
   const url = "https://claude.ai/new?q=" + encodeURIComponent(q);
   if (window.jeOpenURL) window.jeOpenURL(url); else window.open(url, "_blank");
-  toast(q === full ? "Đã mở Claude với bài viết của bạn" : "Đã sao chép bài viết: dán vào Claude bằng Ctrl + V");
+  toast(q === full ? "Đã mở Claude với bài viết của bạn" : "Đã sao chép bài viết: dán vào ô chat của Claude");
 }
 function vUWrite(){
   const u = uById(VIEW.id), w = u.w, txt = S.drafts[uwKey(u.id)] || "", done = (S.scores[u.id] || {}).uwrite;
@@ -688,8 +735,8 @@ function shell(body){
   return `<div class="layout"><nav class="side">
     <div class="brand" data-act="nav" data-v="today">${LOGO}<span>J<b>English</b></span></div>
     ${NAV.map(([v, ic, n]) => `<button class="nav${cur === v ? " on" : ""}" data-act="nav" data-v="${v}"><span class="ni">${ic}</span><span class="nl">${n}${v === "review" && due ? ` <em>${due}</em>` : ""}</span></button>`).join("")}
-    <div class="side-foot"><div>🔥 <b>${streakNow()}</b> ngày liên tiếp</div><div>⏱️ Hôm nay: <b>${mins}</b>/90 phút</div><div class="muted">v${esc(APP_VERSION)} · <button class="themebtn" data-act="theme-cycle" title="Đổi giao diện sáng/tối">${({light: "☀️ Sáng", dark: "🌙 Tối"})[S.settings.theme] || "🖥️ Theo Windows"}</button></div></div>
-  </nav><main><div class="wrap">${UPDATE && UPDATE.hasUpdate ? `<div class="update-bar">🔄 Đã có phiên bản mới <b>v${esc(UPDATE.latest)}</b>. <button class="small" data-act="do-update">Cập nhật ngay</button></div>` : ""}
+    <div class="side-foot"><button class="syncst" data-act="settings"><i class="sdot ${syncState()[0]}"></i>${syncState()[1]}</button><div>🔥 <b>${streakNow()}</b> ngày liên tiếp</div><div>⏱️ Hôm nay: <b>${mins}</b>/90 phút</div><div class="muted">v${esc(APP_VERSION)} · <button class="themebtn" data-act="theme-cycle" title="Đổi giao diện sáng/tối">${({light: "☀️ Sáng", dark: "🌙 Tối"})[S.settings.theme] || "🖥️ Theo máy"}</button></div></div>
+  </nav><main><div class="wrap">${UPDATE && UPDATE.hasUpdate ? `<div class="update-bar">🔄 Đã có phiên bản mới <b>v${esc(UPDATE.latest)}</b>. ${UPDATE.ready ? "Đã tải xong, sẽ dùng từ lần mở sau. " : ""}<button class="small" data-act="do-update">${UPDATE.ready ? "Dùng ngay" : "Cập nhật ngay"}</button></div>` : ""}
   <div class="topstats"><span class="stat">⭐ ${S.dayXp[today()] || 0}/${S.settings.goal} XP</span><span class="stat">📚 ${Object.keys(S.srs).length} từ</span><span class="stat">🔥 ${streakNow()}</span></div>
   ${body}</div></main></div>`;
 }
@@ -845,7 +892,7 @@ function exportIcs(){
     `DTSTART:20270101T${pad(hh)}${pad(mm)}00`, `DTEND:20270101T${pad(end.getHours())}${pad(end.getMinutes())}00`, "RRULE:FREQ=DAILY;COUNT=365",
     "SUMMARY:JEnglish – học tiếng Anh 90 phút", "DESCRIPTION:Mở JEnglish và làm các việc trong mục Hôm nay.",
     "BEGIN:VALARM","TRIGGER:-PT10M","ACTION:DISPLAY","DESCRIPTION:Sắp đến giờ học tiếng Anh","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
-  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([ics], {type:"text/calendar"})); a.download = "JEnglish-lich-hoc-2027.ics"; a.click();
+  saveFile("JEnglish-lich-hoc-2027.ics", "text/calendar", ics);
 }
 
 // ---------- Thống kê ----------
@@ -863,7 +910,7 @@ function vStats(){
 
 // ---------- Luyện nói: trung tâm ----------
 function vSpeakHub(){
-  return `<div class="card hero"><h2 style="margin:0">🎙️ Luyện nói</h2><p class="muted" style="margin:4px 0 0">Mẹo: trên Windows, nhấn <b>Win + H</b> trong ô nhập để nói thay vì gõ – Windows sẽ chuyển giọng nói thành chữ.</p></div>
+  return `<div class="card hero"><h2 style="margin:0">🎙️ Luyện nói</h2><p class="muted" style="margin:4px 0 0">${PAD ? "Mẹo: trong ô nhập, bấm biểu tượng micro trên bàn phím để nói thay vì gõ." : "Mẹo: trên Windows, nhấn <b>Win + H</b> trong ô nhập để nói thay vì gõ – Windows sẽ chuyển giọng nói thành chữ."}</p></div>
   <div class="card"><div class="review-banner"><div><b>💬 Nói chuyện với Claude – không tốn thêm phí</b><br><span class="muted">Chọn chủ đề, JEnglish mở Claude với đề bài soạn sẵn. Bật chế độ giọng nói trong app Claude để nói như với giáo viên thật. Dùng hạn mức gói Claude của bạn.</span></div>
     <button data-act="nav" data-v="claude">Chọn chủ đề</button></div>
     ${S.settings.apiKey ? `<div class="row" style="margin-top:8px"><button class="ghost small" data-act="chat">🤖 Trò chuyện ngay trong app (API key)</button></div>` : ""}</div>
@@ -909,7 +956,7 @@ function vRole(){
   h += `</div>`;
   if (ROLE.done != null) h += `<div class="card result"><div class="score">${ROLE.done}%</div><p>Bạn đã hoàn thành hội thoại! Hãy làm lại và cố nói không nhìn chữ.</p><div class="row"><button class="ghost" data-act="role" data-id="${r.id}">Làm lại</button><button class="ghost" data-act="claude-role" data-id="${r.id}">💬 Nói tự do với Claude</button><button data-act="nav" data-v="speakhub">Hội thoại khác</button></div></div>`;
   else if (line) h += `<div class="card"><div class="muted">Đến lượt bạn: <b>${esc(line.hint)}</b></div>
-    <input type="text" id="rans" autocomplete="off" placeholder="Gõ câu trả lời, hoặc nhấn Win + H để nói…" autofocus>
+    <input type="text" id="rans" autocomplete="off" placeholder="Gõ câu trả lời, ${PAD ? "hoặc bấm 🎤 trên bàn phím để nói…" : "hoặc nhấn Win + H để nói…"}" autofocus>
     <div class="row"><button class="ghost small" data-act="role-text">${ROLE.showText ? "Ẩn" : "Hiện"} chữ</button><button class="ghost small" data-act="role-hint">Xem câu mẫu</button>${SR ? `<button class="ghost small" data-act="mic" data-target="rans">🎤 Nói</button>` : ""}<button data-act="role-send">Gửi (Enter)</button></div>
     ${ROLE.hint ? `<p class="muted">Câu mẫu: <i>${esc(line.text)}</i> ${sayBtn(line.text)}</p>` : ""}</div>`;
   return h;
@@ -974,7 +1021,7 @@ function vChat(){
     else h += `<div class="msg me"><div class="bubble">${esc(m.content)}</div></div>`;
   });
   if (CHAT.busy) h += `<div class="msg ai"><div class="bubble muted">Jenny đang trả lời…</div></div>`;
-  h += `</div>${CHAT.err ? `<div class="warn">${esc(CHAT.err)}</div>` : ""}<div class="card"><input type="text" id="cin" autocomplete="off" placeholder="Gõ câu trả lời, hoặc nhấn Win + H để nói…" ${CHAT.busy ? "disabled" : "autofocus"}>
+  h += `</div>${CHAT.err ? `<div class="warn">${esc(CHAT.err)}</div>` : ""}<div class="card"><input type="text" id="cin" autocomplete="off" placeholder="Gõ câu trả lời, ${PAD ? "hoặc bấm 🎤 trên bàn phím để nói…" : "hoặc nhấn Win + H để nói…"}" ${CHAT.busy ? "disabled" : "autofocus"}>
   <div class="row">${SR ? `<button class="ghost small" data-act="mic" data-target="cin">🎤 Nói</button>` : ""}<button class="ghost small" data-act="chat-new">Chủ đề khác</button><button data-act="chat-send" ${CHAT.busy ? "disabled" : ""}>Gửi (Enter)</button></div></div>`;
   return h;
 }
@@ -987,14 +1034,14 @@ function micTo(id){
 // ---------- Tự cập nhật (chỉ bản .exe) ----------
 let UPDATE = null;
 async function checkUpdate(manual){
-  if (typeof window.jeCheckUpdate !== "function") { if (manual) { UPDATE = {msg:"Tự cập nhật chỉ có ở bản JEnglish.exe."}; render(); } return; }
+  if (typeof window.jeCheckUpdate !== "function") { if (manual) { UPDATE = {msg:"Tự cập nhật chỉ có ở app trên Windows và Android."}; render(); } return; }
   try { const r = JSON.parse(await window.jeCheckUpdate()); UPDATE = r; if (manual && !r.hasUpdate) UPDATE.msg = r.error ? "Không kiểm tra được: " + r.error : "Bạn đang dùng bản mới nhất (v" + APP_VERSION + ")."; }
   catch (e) { if (manual) UPDATE = {msg:"Không kiểm tra được cập nhật."}; }
-  render();
+  if (manual) render(); else if (UPDATE && UPDATE.hasUpdate) syncPaint();
 }
 async function doUpdate(){
   if (!UPDATE || !UPDATE.hasUpdate) return;
-  UPDATE.msg = "Đang tải bản mới… app sẽ tự khởi động lại."; UPDATE.hasUpdate = false; render();
+  UPDATE.msg = UPDATE.needApk ? "Đang mở trang tải APK mới…" : "Đang tải bản mới… app sẽ tự khởi động lại."; UPDATE.hasUpdate = false; render();
   try { const r = await window.jeApplyUpdate(); if (r && r !== "ok") { UPDATE.msg = "Cập nhật lỗi: " + r; render(); } }
   catch (e) { UPDATE.msg = "Cập nhật lỗi: " + e; render(); }
 }
@@ -1028,7 +1075,7 @@ You play the other person in this situation; I play myself. Make it realistic bu
 ${claudeRules(lv)}`;
 }
 function toast(msg){ let t = document.getElementById("je-toast"); if (!t) { t = document.createElement("div"); t.id = "je-toast"; t.className = "toast"; document.body.appendChild(t); } t.textContent = msg; t.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("show"), 2200); }
-function copyText(t){ try { navigator.clipboard.writeText(t); toast("Đã sao chép đề bài"); } catch (e) {} }
+function copyText(t){ if (window.jeCopy) { window.jeCopy(t); return toast("Đã sao chép đề bài"); } try { navigator.clipboard.writeText(t); toast("Đã sao chép đề bài"); } catch (e) {} }
 function openClaude(text){
   copyText(text);
   const url = "https://claude.ai/new?q=" + encodeURIComponent(text);
@@ -1039,19 +1086,20 @@ function openClaude(text){
 function vClaude(){
   const topics = CHAT_TOPICS.concat(["Luyện IELTS Speaking Part 1–3 (thi thử)"]).filter(t => t !== "Luyện IELTS Speaking Part 1");
   let h = `<button class="back" data-act="nav" data-v="speakhub">← Luyện nói</button>
-  <div class="card hero"><h2 style="margin:0">💬 Nói chuyện với Claude</h2><p class="muted" style="margin:6px 0 0">Bấm một chủ đề: JEnglish mở Claude với đề bài soạn sẵn theo trình độ ${claudeLevel()} của bạn (đề bài cũng được sao chép, nếu cần thì dán vào ô chat bằng Ctrl + V). ${CLAUDE_TIP}</p></div>
+  <div class="card hero"><h2 style="margin:0">💬 Nói chuyện với Claude</h2><p class="muted" style="margin:6px 0 0">Bấm một chủ đề: JEnglish mở Claude với đề bài soạn sẵn theo trình độ ${claudeLevel()} của bạn (đề bài cũng được sao chép, nếu cần thì dán vào ô chat). ${CLAUDE_TIP}</p></div>
   <h3>Trò chuyện theo chủ đề</h3><div class="units">${topics.map(t => `<button class="unit" data-act="claude-topic" data-t="${esc(t)}"><b>${esc(t)}</b><small>Mở Claude ↗</small></button>`).join("")}</div>
   <h3>Nhập vai tự do</h3><div class="units">${RP.map(r => `<button class="unit" data-act="claude-role" data-id="${r.id}"><small>${r.lv}</small><b>${esc(r.t)}</b><small>Mở Claude ↗</small></button>`).join("")}</div>`;
-  if (VIEW.prompt) h += `<div class="card"><b>Đề bài vừa gửi</b><p class="muted" style="margin:4px 0">Nếu Claude chưa hiện đề bài, dán vào ô chat (Ctrl + V) hoặc sao chép lại:</p><textarea id="cprompt" rows="7" readonly>${esc(VIEW.prompt)}</textarea><div class="row"><button class="ghost small" data-act="claude-copy">Sao chép lại</button></div></div>`;
+  if (VIEW.prompt) h += `<div class="card"><b>Đề bài vừa gửi</b><p class="muted" style="margin:4px 0">Nếu Claude chưa hiện đề bài, dán vào ô chat hoặc sao chép lại:</p><textarea id="cprompt" rows="7" readonly>${esc(VIEW.prompt)}</textarea><div class="row"><button class="ghost small" data-act="claude-copy">Sao chép lại</button></div></div>`;
   return h;
 }
 // ---------- Luyện nói có chấm điểm: nhận giọng nói Whisper chạy ngay trên máy (miễn phí) ----------
 const TJS_VER = "4.3.2";
 const STT_MODELS = [["onnx-community/whisper-base.en", "Chính xác hơn (tải ~80 MB một lần)"], ["onnx-community/whisper-tiny.en", "Nhẹ và nhanh (tải ~40 MB một lần)"]];
+const STT_DEF = STT_MODELS[PAD ? 1 : 0][0]; // máy tính bảng yếu hơn: mặc định dùng mô hình nhẹ
 const STT = {pipe: null, model: null, loading: null, pct: 0, err: ""};
 const SPK_PASS = 70, SPK_GOOD = 85, SPK_MASTER = 80, SPK_SKIP_AFTER = 5;
 async function sttLoad(){
-  const model = S.settings.sttModel || STT_MODELS[0][0];
+  const model = S.settings.sttModel || STT_DEF;
   if (STT.pipe && STT.model === model) return STT.pipe;
   if (STT.loading) return STT.loading;
   STT.err = ""; STT.pct = 0;
@@ -1326,7 +1374,7 @@ function drBody(){
   return h + `</div>`;
 }
 
-function applyTheme(){ const t = S.settings.theme; if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; }
+function applyTheme(){ const t = S.settings.theme; if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; if (window.jeTheme) window.jeTheme(t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches); }
 applyTheme();
 window.JE_DEBUG = {S: () => S, set: f => { f(S); delete S.planHist; SEQ_CACHE = null; save(); render(); }, planChange, planDay, planSeq, weekUnit, ALLUNITS, BUILD, go: v => go(v), get Q(){ return Q; }, get DR(){ return DR; }, get STT(){ return STT; }, get SPR(){ return SPR; }, sttLoad, spkAlign, SPEAK_PATH, render};
 // ---------- Sự kiện ----------
@@ -1430,14 +1478,14 @@ const ACT = {
     if (v.redo === "learn") return startLearn(u);
     if (BUILD[v.redo]) return startQuiz(v.redo, u, BUILD[v.redo](u));
   },
-  export: () => {
-    const b = new Blob([JSON.stringify(S, null, 1)], {type:"application/json"});
-    const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "jenglish-tien-do-" + today() + ".json"; a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  },
+  export: () => { saveFile("jenglish-tien-do-" + today() + ".json", "application/json", JSON.stringify(S, null, 1)); },
+  "sync-login": () => syncLogin(),
+  "sync-now": () => SYNC.run(),
+  "sync-out": () => SYNC.logout(),
+  "jlife-web": () => { const u = "https://jlifevn.com/"; if (window.jeOpenURL) window.jeOpenURL(u); else window.open(u, "_blank"); },
   reset: d => {
     const btn = $app.querySelector('[data-act="reset"]');
-    if (btn.dataset.sure) { S = defaults(); save(); go({name:"home"}); }
+    if (btn.dataset.sure) { S = defaults(); S.resetAt = Date.now(); save(); go({name:"home"}); }
     else { btn.dataset.sure = "1"; btn.textContent = "Nhấn lần nữa để xác nhận xóa"; }
   }
 };
@@ -1460,7 +1508,7 @@ $app.addEventListener("change", e => {
   else if (t.id === "g-mins") { GOALDRAFT.mins = +t.value; }
   else if (t.id === "import" && t.files[0]) {
     const r = new FileReader();
-    r.onload = () => { try { const d = JSON.parse(r.result); if (typeof d !== "object" || !d.scores) throw 0; localStorage.setItem(LS, JSON.stringify(d)); S = load(); go({name:"home"}); } catch(err) { t.parentElement.textContent = "File không hợp lệ"; } };
+    r.onload = () => { try { const d = JSON.parse(r.result); if (typeof d !== "object" || !d.scores) throw 0; d.resetAt = Date.now(); localStorage.setItem(LS, JSON.stringify(d)); S = load(); save(); go({name:"home"}); } catch(err) { t.parentElement.textContent = "File không hợp lệ"; } };
     r.readAsText(t.files[0]);
   }
 });
@@ -1469,6 +1517,7 @@ $app.addEventListener("input", e => {
   if (e.target.id === "rate") { S.settings.rate = +e.target.value; document.getElementById("rv").textContent = e.target.value; save(); } });
 document.addEventListener("keydown", e => {
   if (e.target.tagName === "TEXTAREA") return;
+  if (e.key === "Enter" && (e.target.id === "jl-name" || e.target.id === "jl-pass")) { e.preventDefault(); return e.target.id === "jl-name" ? document.getElementById("jl-pass").focus() : syncLogin(); }
   if (e.key === "Enter" && e.target.id === "rans") { e.preventDefault(); return roleCheck(); }
   if (e.key === "Enter" && e.target.id === "cin") { e.preventDefault(); return chatSend(false); }
   if (e.key === "Enter" && VIEW.name === "unit" && DR && e.target.dataset && e.target.dataset.dr !== undefined) {
@@ -1493,5 +1542,18 @@ document.addEventListener("keydown", e => {
 setInterval(tick, 500);
 if (!S.placeSeen && S.place == null && !S.xp) VIEW = {name:"welcome"};
 render();
-setTimeout(() => checkUpdate(false), 1500);
+SYNC = JESync.create({get: () => S, blank: () => JESync.pack(defaults()), changed: () => syncPaint(),
+  set: d => { const st = {...S.settings, ...d.settings}; S = Object.assign(defaults(), d, {settings: st, lastP: S.lastP}); SEQ_CACHE = null; try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {} }});
+render();
+// Kiểm tra bản mới lúc mở app, và mỗi 6 giờ nếu app vẫn để mở.
+let UPD_AT = 0;
+const updTick = () => { if (document.visibilityState !== "visible" || Date.now() - UPD_AT < 6 * 36e5) return; UPD_AT = Date.now(); checkUpdate(false); };
+setTimeout(updTick, 1500); setInterval(updTick, 6e5); document.addEventListener("visibilitychange", updTick);
+// Nút quay lại của Android: true nếu app đã xử lý.
+window.JEBack = () => {
+  if (VIEW.name === "today" || VIEW.name === "welcome") return false;
+  const b = $app.querySelector(".back"); if (b) b.click(); else go({name:"today"});
+  return true;
+};
+if (window.Native && window.Native.ready) window.Native.ready();
 })();

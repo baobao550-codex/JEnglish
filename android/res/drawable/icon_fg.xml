@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Vẽ lại từ logo/svg/jenglish-icon.svg, thu nhỏ cho vừa vùng an toàn của icon Android -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="812" android:viewportHeight="812">
+  <group android:translateX="150" android:translateY="150">
+    <path android:fillColor="#7BE3A0" android:pathData="M280,106H414V126Q414,160 380,160H280Z" />
+    <path android:fillColor="#6BDB93" android:pathData="M280,195H390V215Q390,249 356,249H280Z" />
+    <path android:fillColor="#5BD086" android:pathData="M280,284H414V304Q414,338 380,338H280Z" />
+    <path android:strokeColor="#F4F8F6" android:strokeWidth="56" android:strokeLineCap="round" android:pathData="M280,133V339A92,92 0 0 1 96,339" />
+  </group>
+</vector>
