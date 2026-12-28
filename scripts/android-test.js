@@ -45,7 +45,7 @@ const srv = http.createServer((q, s) => q.url === "/latest" ? s.end(JSON.stringi
   p = await launch(...api); assert.match(await ver(p), /v9\.0\.0/); assert.equal(await p.evaluate(() => JE_DEBUG.S().xp), 77);
   rel.v = "9.0.1"; await stop(); p = await launch(...api); await p.click(".update-bar [data-act=do-update]"); await until("Dùng ngay", async () => /v9\.0\.1/.test(await ver(p).catch(() => "")), 20); await shot("4-da-cap-nhat");
   // Bản mới bị hỏng: sau 3 lần mở không lên thì về bản trong APK
-  rel = {v: "9.0.2", html: v => `<!DOCTYPE html><html><body><nav class="side"></nav><script>const APP_VERSION = "${v}";</script></body></html>`}; await stop(); p = await launch(...api); await p.waitForSelector(".update-bar"); await stop();
+  rel = {v: "9.0.2", html: v => `<!DOCTYPE html><html><body><nav class="side">Trang hỏng</nav><script>const APP_VERSION = "${v}";</script></body></html>`}; await stop(); p = await launch(...api); await p.waitForSelector(".update-bar"); await stop();
   for (let i = 0; i < 3; i++) { await launch(...api); await stop(); }
   p = await launch(...api); assert.ok((await ver(p)).includes("v" + VER)); await sleep(4000); assert.equal(await p.locator(".update-bar").count(), 0);
   await shot("5-hom-nay"); adb("shell", "settings", "put", "system", "accelerometer_rotation", "0"); adb("shell", "settings", "put", "system", "user_rotation", "1"); await sleep(3000); await shot("6-xoay"); await dev.close();
