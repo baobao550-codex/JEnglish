@@ -64,7 +64,7 @@ function create(app){ // app: {get, set, blank, changed}
   let M = {}; try { M = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
   const st = {busy: false, err: "", offline: false};
   let timer = null, again = false, gen = 0, refreshing = null;
-  const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(M)); } catch (e) {} };
+  const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(M)); } catch (e) {} if (root.jeMirror) root.jeMirror(); };
   const fail = (msg, kind) => Object.assign(new Error(msg), {kind});
   async function http(path, opt){
     const ctl = new AbortController(), h = setTimeout(() => ctl.abort(), 20000);
@@ -95,14 +95,17 @@ function create(app){ // app: {get, set, blank, changed}
     let row = r.j[0];
     if (row && row.rev !== M.rev) { r = await rest("?select=rev,data&" + mine); stop(); row = r.j[0]; }
     if (row && row.data) {
-      const now = pack(app.get()), next = merge(M.base, now, row.data);
-      M.base = row.data; M.rev = row.rev;
+      const {_p, ...data} = row.data;
+      if (_p && _p === M.push) M.base = data; // chính là lần gửi trước của máy này mà chưa kịp nhận trả lời: đừng cộng lần nữa
+      const now = pack(app.get()), next = merge(M.base, now, data);
+      M.base = data; M.rev = row.rev;
       if (!same(now, next)) app.set(next);
       keep();
     }
     const send = pack(app.get());
     if (row && M.base && same(send, M.base)) return true;
-    const body = {data: send, rev: row ? row.rev + 1 : 1, updated_at: new Date().toISOString()};
+    M.push = Date.now().toString(36) + Math.random().toString(36).slice(2, 8); keep();
+    const body = {data: {...send, _p: M.push}, rev: row ? row.rev + 1 : 1, updated_at: new Date().toISOString()};
     r = row ? await rest("?select=rev&" + mine + "&rev=eq." + row.rev, {method: "PATCH", body: JSON.stringify(body)})
       : await rest("?select=rev", {method: "POST", body: JSON.stringify({...body, user_id: M.user.id})});
     stop();

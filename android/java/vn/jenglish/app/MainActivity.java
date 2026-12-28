@@ -222,6 +222,19 @@ public final class MainActivity extends Activity {
     private final class Bridge {
         @JavascriptInterface public int shell() { return Updater.SHELL; }
         @JavascriptInterface public void ready() { updater.loaded(); }
+        @JavascriptInterface public synchronized void mirror(String text) {
+            File tmp = new File(getFilesDir(), "tien-do.tmp");
+            try (java.io.FileOutputStream o = new java.io.FileOutputStream(tmp)) { o.write(text.getBytes(StandardCharsets.UTF_8)); o.getFD().sync(); } catch (IOException e) { return; }
+            tmp.renameTo(new File(getFilesDir(), "tien-do.json"));
+        }
+        @JavascriptInterface public synchronized String mirrored() {
+            File f = new File(getFilesDir(), "tien-do.json");
+            try (java.io.FileInputStream in = new java.io.FileInputStream(f)) {
+                byte[] b = new byte[(int) f.length()];
+                new java.io.DataInputStream(in).readFully(b);
+                return new String(b, StandardCharsets.UTF_8);
+            } catch (IOException e) { return ""; }
+        }
         @JavascriptInterface public void theme(boolean dark) { runOnUiThread(() -> paint(dark)); }
         @JavascriptInterface public void openUrl(String url) { runOnUiThread(() -> browse(url)); }
         @JavascriptInterface public void copy(String text) { runOnUiThread(() -> getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("JEnglish", text))); }

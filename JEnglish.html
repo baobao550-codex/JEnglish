@@ -260,6 +260,19 @@ const wait = {}; let id = 0;
 window.JEDone = (k, v) => { const f = wait[k]; delete wait[k]; if (f) f(v); };
 const ask = f => new Promise(r => { wait[++id] = r; f(id); });
 
+// WebView ghi localStorage xuống đĩa trễ vài giây. Khi rời app (và mỗi lần đồng bộ) cất thêm một bản qua vỏ Android,
+// lần sau mở lên nếu localStorage cũ hơn thì lấy lại bản đó.
+const KEYS = ["jenglish_v1", "jenglish_sync"], SEQ = "jenglish_seq";
+window.jeMirror = () => {
+  const n = (+localStorage.getItem(SEQ) || 0) + 1; localStorage.setItem(SEQ, n);
+  N.mirror(JSON.stringify({n, v: KEYS.map(k => localStorage.getItem(k))}));
+};
+try {
+  const m = JSON.parse(N.mirrored() || "null");
+  if (m && m.n > (+localStorage.getItem(SEQ) || 0)) { KEYS.forEach((k, i) => m.v[i] == null ? localStorage.removeItem(k) : localStorage.setItem(k, m.v[i])); localStorage.setItem(SEQ, m.n); }
+} catch (e) {}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") window.jeMirror(); });
+
 window.JE_ANDROID = true;
 window.JE_ASSET_BASE = location.origin;                       // vỏ Android tải và lưu đệm bộ nhận giọng nói
 window.jeCheckUpdate = () => ask(k => N.checkUpdate(k));      // có bản mới thì tải sẵn luôn
@@ -347,7 +360,7 @@ function create(app){ // app: {get, set, blank, changed}
   let M = {}; try { M = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
   const st = {busy: false, err: "", offline: false};
   let timer = null, again = false, gen = 0, refreshing = null;
-  const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(M)); } catch (e) {} };
+  const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(M)); } catch (e) {} if (root.jeMirror) root.jeMirror(); };
   const fail = (msg, kind) => Object.assign(new Error(msg), {kind});
   async function http(path, opt){
     const ctl = new AbortController(), h = setTimeout(() => ctl.abort(), 20000);
@@ -378,14 +391,17 @@ function create(app){ // app: {get, set, blank, changed}
     let row = r.j[0];
     if (row && row.rev !== M.rev) { r = await rest("?select=rev,data&" + mine); stop(); row = r.j[0]; }
     if (row && row.data) {
-      const now = pack(app.get()), next = merge(M.base, now, row.data);
-      M.base = row.data; M.rev = row.rev;
+      const {_p, ...data} = row.data;
+      if (_p && _p === M.push) M.base = data; // chính là lần gửi trước của máy này mà chưa kịp nhận trả lời: đừng cộng lần nữa
+      const now = pack(app.get()), next = merge(M.base, now, data);
+      M.base = data; M.rev = row.rev;
       if (!same(now, next)) app.set(next);
       keep();
     }
     const send = pack(app.get());
     if (row && M.base && same(send, M.base)) return true;
-    const body = {data: send, rev: row ? row.rev + 1 : 1, updated_at: new Date().toISOString()};
+    M.push = Date.now().toString(36) + Math.random().toString(36).slice(2, 8); keep();
+    const body = {data: {...send, _p: M.push}, rev: row ? row.rev + 1 : 1, updated_at: new Date().toISOString()};
     r = row ? await rest("?select=rev&" + mine + "&rev=eq." + row.rev, {method: "PATCH", body: JSON.stringify(body)})
       : await rest("?select=rev", {method: "POST", body: JSON.stringify({...body, user_id: M.user.id})});
     stop();

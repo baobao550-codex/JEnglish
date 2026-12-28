@@ -22,7 +22,6 @@ const srv = http.createServer((q, s) => q.url === "/latest" ? s.end(JSON.stringi
   await until("bộ đọc", () => p.evaluate(() => "speechSynthesis" in window && speechSynthesis.getVoices().length > 0), 20).catch(() => console.log("CHÚ Ý: máy ảo không có giọng tiếng Anh"));
   console.log("giọng", await p.evaluate(() => JSON.stringify(speechSynthesis.getVoices().slice(0, 4))));
   await p.evaluate(() => { const u = new SpeechSynthesisUtterance("Hello, how are you today?"); speechSynthesis.speak(u); }); await sleep(1500);
-  console.log("đang đọc:", /isSpeaking|mSpeaking|speak/i.test(adb("logcat", "-d", "-t", "400")));
   // Đăng nhập: gọi máy chủ JLife thật với tài khoản không có, chỉ để biết đường mạng thông
   await p.click("nav.side [data-v=settings]"); await p.fill("#jl-name", "khong-co-tai-khoan-nay"); await p.fill("#jl-pass", "x"); await p.click("[data-act=sync-login]");
   await until("máy chủ JLife trả lời", async () => /Sai tên đăng nhập/.test(await p.innerText("#acc"))); await shot("2-dang-nhap");
@@ -40,7 +39,7 @@ const srv = http.createServer((q, s) => q.url === "/latest" ? s.end(JSON.stringi
   await p.click("nav.side [data-v=settings]"); await p.click("[data-act=export]"); await until("trình chọn tệp", () => /documentsui/.test(top()), 20);
   for (let i = 0; i < 4 && !top().includes(PKG); i++) { adb("shell", "input", "keyevent", "BACK"); await sleep(2000); }
   // Tự cập nhật: tải sẵn, giữ tiến độ, lần mở sau dùng bản mới
-  await p.evaluate(() => JE_DEBUG.set(s => { s.xp = 77; s.placeSeen = true; s.place = 1; })); await stop();
+  await p.evaluate(() => JE_DEBUG.set(s => { s.xp = 77; s.placeSeen = true; s.place = 1; })); adb("shell", "input", "keyevent", "HOME"); await sleep(1000); await stop(); // tắt hẳn ngay sau khi rời app
   const api = ["--es", "api", `http://127.0.0.1:${PORT}/latest`];
   p = await launch(...api); await p.waitForSelector(".update-bar"); assert.match(await p.innerText(".update-bar"), /v9\.0\.0.*Đã tải xong/s); await shot("3-co-ban-moi"); await stop();
   p = await launch(...api); assert.match(await ver(p), /v9\.0\.0/); assert.equal(await p.evaluate(() => JE_DEBUG.S().xp), 77);

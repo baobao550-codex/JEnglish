@@ -6,6 +6,19 @@ const wait = {}; let id = 0;
 window.JEDone = (k, v) => { const f = wait[k]; delete wait[k]; if (f) f(v); };
 const ask = f => new Promise(r => { wait[++id] = r; f(id); });
 
+// WebView ghi localStorage xuống đĩa trễ vài giây. Khi rời app (và mỗi lần đồng bộ) cất thêm một bản qua vỏ Android,
+// lần sau mở lên nếu localStorage cũ hơn thì lấy lại bản đó.
+const KEYS = ["jenglish_v1", "jenglish_sync"], SEQ = "jenglish_seq";
+window.jeMirror = () => {
+  const n = (+localStorage.getItem(SEQ) || 0) + 1; localStorage.setItem(SEQ, n);
+  N.mirror(JSON.stringify({n, v: KEYS.map(k => localStorage.getItem(k))}));
+};
+try {
+  const m = JSON.parse(N.mirrored() || "null");
+  if (m && m.n > (+localStorage.getItem(SEQ) || 0)) { KEYS.forEach((k, i) => m.v[i] == null ? localStorage.removeItem(k) : localStorage.setItem(k, m.v[i])); localStorage.setItem(SEQ, m.n); }
+} catch (e) {}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") window.jeMirror(); });
+
 window.JE_ANDROID = true;
 window.JE_ASSET_BASE = location.origin;                       // vỏ Android tải và lưu đệm bộ nhận giọng nói
 window.jeCheckUpdate = () => ask(k => N.checkUpdate(k));      // có bản mới thì tải sẵn luôn
