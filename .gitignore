@@ -6,3 +6,5 @@ demo/
 uploads/
 node_modules/
 backup-truoc-doi-logo/
+dist-android/
+*.jks

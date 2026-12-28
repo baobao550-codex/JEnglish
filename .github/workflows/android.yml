@@ -1,0 +1,42 @@
+name: Android
+# Đóng gói APK rồi chạy thử trên máy ảo cỡ Redmi Pad 2. Không phát hành gì cho người dùng.
+on:
+  pull_request:
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: "android-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions: { contents: write } # chỉ để ghi vào bản nháp android-nhap
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - run: node --test test/*.test.js && node src/check.js
+      - run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" > /dev/null
+      - run: android/build.sh debug
+      - run: npm install --no-save --no-package-lock playwright-core@1.56.1
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      # 2560x1600, Android 15 như Redmi Pad 2
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_tablet
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: node scripts/android-test.js
+      # Bản nháp (chỉ chủ kho thấy), để lấy APK về ký và xem ảnh chụp.
+      - if: always() && github.event.pull_request.head.repo.full_name == github.repository
+        env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+        run: |
+          gh release view android-nhap >/dev/null 2>&1 || gh release create android-nhap --draft --title "APK chưa ký" --notes "Tự tạo bởi workflow Android"
+          ls dist-android/*chua-ky.apk dist-android/anh/* | xargs gh release upload android-nhap --clobber
